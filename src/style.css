@@ -1,0 +1,359 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: #050505;
+  font-family: 'Orbitron', sans-serif;
+  /* Police futuriste */
+  color: #fff;
+}
+
+/* Le conteneur du jeu 3D prendra tout l'écran */
+#game-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+
+/* --- HUD (Heads Up Display) --- */
+#hud {
+  position: absolute;
+  bottom: 30px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 40px;
+  z-index: 10;
+  pointer-events: none;
+  /* Laisse passer les clics vers le jeu */
+}
+
+.hud-panel {
+  background: rgba(10, 15, 30, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 255, 255, 0.2);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+}
+
+.left-panel,
+.right-panel {
+  min-width: 200px;
+  text-align: center;
+}
+
+.speed-label {
+  font-size: 0.8rem;
+  color: #0ff;
+  letter-spacing: 2px;
+  margin-bottom: 5px;
+}
+
+.speed-value {
+  font-size: 3.5rem;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+}
+
+.distance-label {
+  font-size: 0.7rem;
+  color: #0ff;
+  letter-spacing: 2px;
+  margin-top: 12px;
+  margin-bottom: 3px;
+}
+
+.distance-value {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #aaddff;
+  text-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+}
+
+#speed {
+  color: #fff;
+}
+
+/* Volant Virtuel CSS */
+/* Volant Virtuel avec ton Image */
+.center-panel {
+  border-radius: 50%;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.steering-wheel {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: transform 0.1s ease-out;
+  filter: drop-shadow(0 0 15px rgba(0, 255, 255, 0.8));
+}
+
+.pedals-image {
+  width: 150px;
+  height: auto;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 10px rgba(255, 0, 85, 0.5));
+}
+
+.pedal-status {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #aaa;
+  letter-spacing: 1px;
+}
+
+.pedal-status.accel {
+  color: #00ff00;
+  text-shadow: 0 0 10px #00ff00;
+}
+
+.pedal-status.brake {
+  color: #ff0055;
+  text-shadow: 0 0 10px #ff0055;
+}
+
+
+/* --- Retour Webcam --- */
+.camera-feed {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 640px;
+  height: 480px;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(0, 255, 255, 0.3);
+  z-index: 20;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
+}
+
+.camera-feed video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+  /* Effet miroir */
+  object-fit: cover;
+  image-rendering: auto;
+}
+
+.camera-feed canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+  z-index: 21;
+}
+
+/* Bouton pour démarrer la caméra */
+.start-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 30;
+  background: #0ff;
+  color: #000;
+  border: none;
+  padding: 10px 20px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.start-btn:hover {
+  background: #fff;
+  box-shadow: 0 0 15px #0ff;
+}
+
+.start-btn.removed {
+  display: none;
+}
+
+/* Repli clavier */
+.start-btn--alt {
+  top: calc(50% + 64px);
+  background: transparent;
+  color: #0ff;
+  border: 1px solid #0ff;
+}
+
+.camera-feed.is-keyboard {
+  display: none;
+}
+
+/* --- Notification de Biome --- */
+.biome-notif {
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  background: rgba(10, 15, 30, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 255, 255, 0.3);
+  border-radius: 12px;
+  padding: 14px 40px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #fff;
+  letter-spacing: 3px;
+  text-shadow: 0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.4);
+  box-shadow: 0 4px 30px rgba(0, 255, 255, 0.15);
+  transition: top 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.6s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.biome-notif.show {
+  top: 30px;
+  opacity: 1;
+}
+
+/* --- Coin Counter --- */
+.coin-label {
+  font-size: 0.7rem;
+  color: #ffd700;
+  letter-spacing: 2px;
+  margin-top: 12px;
+  margin-bottom: 3px;
+}
+
+.coin-value {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 165, 0, 0.4);
+}
+
+/* Notification flottante +1 */
+.coin-pickup {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  z-index: 50;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3rem;
+  font-weight: bold;
+  color: #ffd700;
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.9), 0 2px 4px rgba(0,0,0,0.5);
+  pointer-events: none;
+  animation: coinPopUp 0.8s ease-out forwards;
+}
+
+@keyframes coinPopUp {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -40px) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -80px) scale(0.8);
+  }
+}
+
+/* --- Turbo Gauge --- */
+.turbo-container {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.turbo-label {
+  font-size: 0.7rem;
+  color: #0ff;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.turbo-bar-bg {
+  width: 100%;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 7px;
+  border: 1px solid rgba(0, 255, 255, 0.3);
+  overflow: hidden;
+  position: relative;
+}
+
+.turbo-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #00ccff, #00ffcc, #ff00ff);
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+  transition: width 0.3s ease-out;
+}
+
+.turbo-bar-fill.full {
+  animation: turboPulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes turboPulse {
+  0% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.6); }
+  100% { box-shadow: 0 0 25px rgba(255, 0, 255, 0.9), 0 0 40px rgba(0, 255, 255, 0.5); }
+}
+
+.turbo-bar-fill.draining {
+  background: linear-gradient(90deg, #ff4400, #ff8800, #ffcc00);
+  box-shadow: 0 0 15px rgba(255, 68, 0, 0.8);
+}
+
+.turbo-percent {
+  font-size: 0.75rem;
+  color: #0ff;
+  margin-top: 4px;
+  font-weight: bold;
+}
+
+/* Notification turbo pickup */
+.turbo-pickup {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  z-index: 50;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #00ffcc;
+  text-shadow: 0 0 20px rgba(0, 255, 204, 0.9), 0 2px 4px rgba(0,0,0,0.5);
+  pointer-events: none;
+  animation: coinPopUp 0.8s ease-out forwards;
+}

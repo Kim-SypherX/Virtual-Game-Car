@@ -61,9 +61,10 @@ export class HUD {
         else if (input.nitro) { label = 'NITRO VIDE'; cls = 'accel'; }
         else if (input.throttle > 0) { label = 'ACCÉLÉRATION'; cls = 'accel'; }
         else if (input.brake > 0) { label = 'FREIN'; cls = 'brake'; }
-        else if (input.source === 'clavier') label = 'CLAVIER ⌨️';
+        else if (input.source === 'clavier') label = 'CLAVIER';
         else if (input.source === 'manette') label = 'MANETTE 🎮';
         else if (phys.offroad) label = 'HORS PISTE';
+        if (input.source === 'clavier' && input.keys) label += `  ${input.keys}`;
         this.set('pedal', label + cls, () => {
             e.pedal.textContent = label;
             e.pedal.className = `pedal-status ${cls}`;

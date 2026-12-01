@@ -22,9 +22,11 @@
       <p class="subtitle">Pilotez avec vos mains, le clavier ou une manette</p>
       <div class="menu-buttons">
         <button id="btn-race" class="menu-btn primary">🏁 COURSE<small>3 km contre 5 rivaux</small></button>
-        <button id="btn-free" class="menu-btn">🌍 BALADE LIBRE<small>route infinie, 10 biomes</small></button>
+        <button id="btn-free" class="menu-btn">🌍 BALADE LIBRE<small>route infinie, 13 décors</small></button>
       </div>
       <p id="best-time" class="best"></p>
+      <label class="autogas"><input type="checkbox" id="autogas" checked> Clavier : accélérateur automatique <kbd>T</kbd></label>
+      <details class="help"><summary>Comment jouer</summary>
       <div class="tips">
         <div>🔥 <b>Nitro</b> : <kbd>Espace</kbd> ou <b>poussez les poings vers la caméra</b></div>
         <div>💨 <b>Aspiration</b> : collez une voiture pour remplir le nitro</div>
@@ -32,6 +34,7 @@
         <div>🚀 <b>Départ parfait</b> : accélérez pendant le « 1 » du compte à rebours</div>
       </div>
       <p class="hint">Clavier : ← → direction · ↑ gaz · ↓ frein · Espace nitro<br>Échap menu · M son · N musique · G effets lumineux · C recalibrer les mains</p>
+      </details>
     </div>
   </div>
 
@@ -78,8 +81,6 @@
     </div>
 
     <div class="hud-panel right-panel">
-      <!-- Image des pédales -->
-      <img src="/pedales.webp" class="pedals-image" alt="Pedales">
       <div class="pedal-status" id="pedal-status">EN ATTENTE</div>
       <div class="turbo-container">
         <div class="turbo-label">⚡ TURBO</div>

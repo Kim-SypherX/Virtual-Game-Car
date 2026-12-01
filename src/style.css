@@ -642,3 +642,48 @@ body {
 .standings .swatch { width: 14px; height: 14px; border-radius: 3px; }
 .standings .name { flex: 1; }
 .standings .time { color: #9fd8ff; }
+
+/* =========================================================
+   Interface épurée : moins de cadres, la route reste visible
+   ========================================================= */
+#hud { bottom: 16px; padding: 0 22px; }
+.hud-panel {
+  background: none;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0;
+  min-width: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+.left-panel { text-align: left; }
+.speed-label, .distance-label, .coin-label, .turbo-label, .center-panel { display: none; }
+.speed-value { font-size: 1rem; opacity: 0.95; }
+#speed { font-size: 2.8rem; }
+.distance-value, .coin-value { display: inline-block; font-size: 0.85rem; margin-right: 14px; opacity: 0.85; }
+.coin-value::before { content: '🪙 '; }
+.right-panel { width: 180px; text-align: right; }
+.pedal-status { font-size: 0.8rem; white-space: pre; }
+.turbo-container { margin-top: 6px; text-align: right; }
+.turbo-bar-bg { height: 8px; }
+.turbo-percent { font-size: 0.7rem; }
+
+.camera-feed { width: 260px; top: 12px; right: 12px; border-width: 1px; box-shadow: none; }
+.mute-btn { top: 12px; left: 12px; width: 34px; height: 34px; font-size: 1rem; border-width: 1px; opacity: 0.7; }
+
+.race-hud { top: 8px; gap: 22px; padding: 4px 16px; background: rgba(0, 0, 0, 0.35); border: none; }
+.race-hud label { display: none; }
+.race-hud span { font-size: 1.15rem; }
+.race-track { top: 50px; width: min(340px, 40vw); opacity: 0.8; }
+.toast { top: 80px; font-size: 0.9rem; padding: 7px 16px; box-shadow: none; }
+.toast.penalty, .toast.good, .toast.gold { box-shadow: none; }
+.coin-pickup, .turbo-pickup { font-size: 1.4rem; }
+.nearmiss-pickup { font-size: 1.2rem; }
+.draft-tag { bottom: 120px; font-size: 0.8rem; }
+
+.autogas { display: block; margin-top: 18px; font-size: 0.85rem; color: #d8f4ff; cursor: pointer; }
+.help { margin-top: 12px; font-size: 0.85rem; color: #9fd8ff; }
+.help summary { cursor: pointer; }
+.help .tips { margin-top: 10px; font-size: 0.8rem; }
+.menu-card { max-height: 96vh; overflow-y: auto; }

@@ -280,6 +280,74 @@ const BUILDERS = {
         part(g, new THREE.CylinderGeometry(0.01, 6.6, 3.5, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.9), mat(0x3b3b3b), 6, 7.75, -12);
         return g;
     },
+    autumnTree(r) {
+        const g = new THREE.Group();
+        part(g, new THREE.CylinderGeometry(0.25, 0.45, 3.2, 6), mat(0x5e3b22), 0, 1.6);
+        const colors = [0xd9481c, 0xe8861e, 0xf0b429, 0xa8321a];
+        const leaf = mat(colors[Math.floor(r() * colors.length)]);
+        part(g, new THREE.IcosahedronGeometry(2.1, 0), leaf, 0, 4.6);
+        part(g, new THREE.IcosahedronGeometry(1.5, 0), leaf, 1, 5.7, 0.4);
+        part(g, new THREE.IcosahedronGeometry(1.2, 0), leaf, -0.8, 6.1, -0.4);
+        return g;
+    },
+    cherry(r) {
+        const g = new THREE.Group();
+        const wood = mat(0x4a2c24);
+        part(g, new THREE.CylinderGeometry(0.25, 0.45, 3, 6), wood, 0, 1.5);
+        part(g, new THREE.CylinderGeometry(0.12, 0.2, 2.4, 5), wood, 0.8, 3.6, 0, 0, 0, -0.7);
+        const pink = mat(r() > 0.5 ? 0xffb7d0 : 0xff94bb);
+        part(g, new THREE.IcosahedronGeometry(1.8, 1), pink, -0.4, 4.4);
+        part(g, new THREE.IcosahedronGeometry(1.5, 1), pink, 1.5, 4.8, 0.3);
+        part(g, new THREE.IcosahedronGeometry(1.1, 1), pink, 0.3, 5.7, -0.3);
+        return g;
+    },
+    stoneLantern() {
+        const g = new THREE.Group();
+        const stone = mat(0x9a9a94);
+        part(g, new THREE.CylinderGeometry(0.25, 0.35, 1.6, 6), stone, 0, 0.8);
+        part(g, new THREE.BoxGeometry(1, 0.7, 1), stone, 0, 1.95);
+        part(g, new THREE.BoxGeometry(0.5, 0.35, 1.05), glow(0xffcf70), 0, 1.95);
+        part(g, new THREE.ConeGeometry(1, 0.7, 4), stone, 0, 2.65, 0, 0, Math.PI / 4);
+        return g;
+    },
+    lavender(r) {
+        const g = new THREE.Group();
+        const stem = mat(0x6d7f45);
+        const flower = mat(new THREE.Color().setHSL(0.74 + r() * 0.03, 0.55, 0.5));
+        for (let i = 0; i < 5; i++) {
+            const z = i * 1.1 - 2.2;
+            part(g, new THREE.IcosahedronGeometry(0.55, 0), stem, 0, 0.25, z);
+            part(g, new THREE.IcosahedronGeometry(0.6, 0), flower, range(r, -0.15, 0.15), 0.75, z);
+        }
+        return g;
+    },
+    cypress(r) {
+        const g = new THREE.Group();
+        part(g, new THREE.ConeGeometry(0.9, 6 + r() * 2, 7), mat(0x2c5233), 0, 3.6);
+        part(g, new THREE.CylinderGeometry(0.2, 0.25, 1, 5), mat(0x5c3d1e), 0, 0.4);
+        return g;
+    },
+    windmill(r) {
+        const g = new THREE.Group();
+        const white = mat(0xf2f2f2);
+        part(g, new THREE.CylinderGeometry(0.35, 0.8, 22, 8), white, 0, 11);
+        part(g, new THREE.BoxGeometry(1.2, 1.2, 2.2), white, 0, 22);
+        const a0 = r() * 2;
+        for (let i = 0; i < 3; i++) {
+            const a = a0 + (i * Math.PI * 2) / 3;
+            part(g, new THREE.BoxGeometry(0.8, 9, 0.12), white, -Math.sin(a) * 4.5, 22 + Math.cos(a) * 4.5, -1.2, 0, 0, a);
+        }
+        return g;
+    },
+    balloon(r) {
+        const g = new THREE.Group();
+        const colors = [0xe63946, 0xf4a261, 0x3a86ff, 0x8338ec];
+        const y = 26 + r() * 14;
+        part(g, new THREE.SphereGeometry(4, 12, 10), mat(colors[Math.floor(r() * colors.length)]), 0, y);
+        part(g, new THREE.ConeGeometry(3, 3.5, 12), mat(0xf1faee), 0, y - 4.4, 0, Math.PI);
+        part(g, new THREE.BoxGeometry(1.4, 1.1, 1.4), mat(0x7a5230), 0, y - 7);
+        return g;
+    },
     palm(r) {
         const g = new THREE.Group();
         const trunk = mat(0x8b6914);

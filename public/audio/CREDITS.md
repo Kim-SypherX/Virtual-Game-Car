@@ -18,6 +18,9 @@ attribution obligatoire).
 | music/volcan | fire-level | Spring Spring | CC0 |
 | music/canyon | spaghetti-western | Spring Spring | CC0 |
 | music/tropicale | feel-good-island-loop | Brandon Morris, boucle par AntumDeluge | CC0 |
+| music/lavande | meadow-thoughts | Écrivain | CC0 |
+| music/automne | aimless-autumn | Icerider007 | CC0 |
+| music/fleurs | hot-springs-town | Kistol | CC0 |
 | music/course | awake-megawall-10 | cynicmusic | CC0 |
 | ambiance/oiseaux | ambient-bird-sounds | isaiah658 | CC0 |
 | ambiance/circulation | high-traffic-road-sounds | IgnasD | CC0 |

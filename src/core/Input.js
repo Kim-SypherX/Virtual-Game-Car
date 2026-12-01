@@ -12,7 +12,12 @@ export const Input = {
     brake: 0,
     nitro: false,
     source: 'aucune', // 'clavier' | 'manette' | 'webcam' | 'aucune'
+    manualThrottle: 0, // accélérateur réellement actionné (départ de course)
+    keys: '', // touches de conduite reçues par le navigateur (diagnostic)
+    autoGas: localStorage.getItem('vcg-autogas') !== '0', // clavier : accélère tout seul (T)
 };
+
+let keyboardUsed = false;
 
 // --- Source webcam (écrite par vision/HandTracker.js) ---
 export const webcamState = {
@@ -38,9 +43,19 @@ const GAME_KEYS = new Set([
 const keyboardListeners = [];
 export const onKeyboardUse = (cb) => keyboardListeners.push(cb);
 
+const autoGasListeners = [];
+export const onAutoGasChange = (cb) => autoGasListeners.push(cb);
+export function toggleAutoGas() {
+    Input.autoGas = !Input.autoGas;
+    localStorage.setItem('vcg-autogas', Input.autoGas ? '1' : '0');
+    autoGasListeners.forEach((cb) => cb(Input.autoGas));
+}
+
 addEventListener('keydown', (e) => {
+    if (e.code === 'KeyT' && !e.repeat) toggleAutoGas();
     if (!GAME_KEYS.has(e.code)) return;
     e.preventDefault();
+    keyboardUsed = true;
     keys.add(e.code);
     keyboardListeners.forEach((cb) => cb());
 });
@@ -48,6 +63,16 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 
 const has = (...codes) => codes.some((c) => keys.has(c));
+
+function keyLabels() {
+    let out = '';
+    if (has('ArrowLeft', 'KeyA', 'KeyQ')) out += '←';
+    if (has('ArrowUp', 'KeyW', 'KeyZ')) out += '↑';
+    if (has('ArrowDown', 'KeyS')) out += '↓';
+    if (has('ArrowRight', 'KeyD')) out += '→';
+    if (has('Space', 'ShiftLeft', 'ShiftRight')) out += ' ␣';
+    return out;
+}
 let kbSteer = 0;
 
 function readKeyboard(dt) {
@@ -99,5 +124,10 @@ export function updateInput(dt) {
     if (kb.active) apply(kb, 'clavier');
     else if (gp?.active) apply(gp, 'manette');
     else if (webcamState.active) apply(webcamState, 'webcam');
-    else apply(NEUTRAL, Input.source);
+    else apply(NEUTRAL, keyboardUsed ? 'clavier' : Input.source);
+
+    Input.keys = keyLabels();
+    Input.manualThrottle = Input.throttle;
+    // Accélérateur automatique : seules ← → (et ↓ pour freiner) sont nécessaires
+    if (Input.autoGas && keyboardUsed && Input.source === 'clavier' && !webcamState.active && !Input.brake) Input.throttle = 1;
 }

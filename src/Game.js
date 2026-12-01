@@ -11,7 +11,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { Input, webcamState, updateInput } from './core/Input.js';
+import { Input, webcamState, updateInput, onAutoGasChange, toggleAutoGas } from './core/Input.js';
+import { Obstacles } from './gameplay/Obstacles.js';
 import { damp, lerp } from './core/math.js';
 import { Environment } from './world/Environment.js';
 import { World } from './world/Chunks.js';
@@ -61,6 +62,9 @@ export class Game {
         this.traffic = new Traffic(this.scene);
         this.pickups = new Pickups(this.scene);
         this.city = new City(this.scene);
+        this.obstacles = new Obstacles(this.scene);
+        // Vu par l'IA : feux et piétons de la ville + obstacles qui traversent
+        this.road = { stopDistance: (s, lat) => Math.min(this.city.stopDistance(s, lat), this.obstacles.stopDistance(s, lat)) };
         this.race = new Race(this.scene);
         this.hud = new HUD();
         this.audio = new GameAudio();
@@ -87,6 +91,7 @@ export class Game {
         this.traffic.density = 1;
         this.pickups.reset();
         this.city.reset();
+        this.obstacles.reset();
         this.race.stop();
         this.world.reset();
         this.coins = 0;
@@ -140,6 +145,13 @@ export class Game {
     }
 
     bindUI() {
+        const box = $('autogas');
+        box.checked = Input.autoGas;
+        box.addEventListener('change', () => { toggleAutoGas(); box.blur(); });
+        onAutoGasChange((on) => {
+            box.checked = on;
+            this.hud.toast(on ? 'Accélérateur automatique activé (T)' : 'Accélérateur automatique désactivé (T)', 'info');
+        });
         $('btn-race').addEventListener('click', () => { this.audio.unlock(); this.audio.engineStart(); this.startRace(); });
         $('btn-free').addEventListener('click', () => { this.audio.unlock(); this.audio.engineStart(); this.startFree(); });
         $('res-retry').addEventListener('click', () => { this.audio.unlock(); this.startRace(); });
@@ -215,7 +227,7 @@ export class Game {
 
         // Course
         if (this.race.running) {
-            const ev = this.race.update(dt, p, this.city, this.traffic, this.mode === 'race' ? Input.throttle : 0);
+            const ev = this.race.update(dt, p, this.road, this.traffic, this.mode === 'race' ? Input.manualThrottle : 0);
             if (ev.beep) { this.hud.showCountdown(String(ev.beep)); this.audio.beep(false); }
             if (ev.go) { this.hud.showCountdown('GO !'); this.audio.beep(true); setTimeout(() => this.hud.showCountdown(null), 900); }
             if (ev.start === 'perfect') {
@@ -241,7 +253,7 @@ export class Game {
         }
 
         const agents = [{ active: true, s: p.s, lat: p.lat, speed: p.speed, len: 8.2 }, ...this.race.rivals];
-        const { hit, passes } = this.traffic.update(dt, p, p.meters, this.city, agents);
+        const { hit, passes } = this.traffic.update(dt, p, p.meters, this.road, agents);
         if (hit) { p.hit(hit); this.audio.crash(); this.combo = 0; }
         // Dépassement : +lat = gauche de l'écran → panoramique à gauche
         for (const ps of passes) {
@@ -250,6 +262,15 @@ export class Game {
             else this.audio.pass(pan, p.speed);
         }
         this.updateDraft(dt);
+
+        if (this.mode !== 'menu' && this.canDrive) {
+            const ob = this.obstacles.update(dt, p, this.biome.name);
+            if (ob.warn) {
+                this.hud.toast(`⚠️ ${ob.warn.emoji} ${ob.warn.name} sur la route !`, 'penalty');
+                this.audio.warning();
+            }
+            if (ob.hit) { p.hit(ob.hit); this.audio.crash(); this.combo = 0; }
+        }
 
         const got = this.pickups.update(dt, p);
         if (got.coins) {

@@ -465,12 +465,13 @@ function draw() {
         color = '#00ff66';
     }
     drawMessage(text, color);
-    drawMessage(nitro ? '🔥 NITRO !' : '🔥 Nitro : poussez les poings vers la caméra', nitro ? '#ff7a00' : '#ffffff', h - 40);
+    if (nitro) drawMessage('🔥 NITRO !', '#ff7a00', h - 40);
     // Cadence de détection (sous ~20 im/s le suivi devient fragile)
     ctx.save();
     ctx.scale(-1, 1);
     ctx.font = 'bold 16px sans-serif';
     ctx.fillStyle = fps && fps < 20 ? '#ff5555' : 'rgba(255,255,255,0.75)';
-    ctx.fillText(`${fps} im/s · C = recalibrer`, -w + 12, 64);
+    // Affiché seulement quand la cadence pose problème
+    if (fps && fps < 20) ctx.fillText(`${fps} im/s : éclairez mieux la pièce`, -w + 12, 64);
     ctx.restore();
 }

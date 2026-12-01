@@ -544,6 +544,12 @@ export class GameAudio {
         if (!this.samples.play('applause', win ? 1 : 0.5)) this.crowd(win ? 4 : 2.5, win ? 0.45 : 0.25);
     }
 
+    /** Alerte : obstacle sur la route */
+    warning() {
+        if (!this.ready) return;
+        for (let i = 0; i < 2; i++) this.tone('square', 880, i * 0.18, 0.11, 0.08);
+    }
+
     /** Démarreur au lancement d'une partie */
     engineStart() {
         if (this.ctx) this.samples.play('start', 0.7);

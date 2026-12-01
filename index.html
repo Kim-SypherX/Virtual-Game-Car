@@ -6,12 +6,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jeu de Voiture Virtuel (MediaPipe & Three.js)</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/src/style.css">
 </head>
 
 <body>
   <!-- Conteneur pour le jeu 3D (Three.js) -->
   <div id="game-container"></div>
+
+  <!-- Son (M pour couper) -->
+  <button id="mute-btn" class="mute-btn" title="Couper / rétablir le son (M)">🔊</button>
+
+  <!-- Menu principal -->
+  <div id="menu" class="overlay">
+    <div class="menu-card">
+      <h1>VIRTUAL <span>CAR</span></h1>
+      <p class="subtitle">Pilotez avec vos mains, le clavier ou une manette</p>
+      <div class="menu-buttons">
+        <button id="btn-race" class="menu-btn primary">🏁 COURSE<small>3 km contre 5 rivaux</small></button>
+        <button id="btn-free" class="menu-btn">🌍 BALADE LIBRE<small>route infinie, 10 biomes</small></button>
+      </div>
+      <p id="best-time" class="best"></p>
+      <div class="tips">
+        <div>🔥 <b>Nitro</b> : <kbd>Espace</kbd> ou <b>poussez les poings vers la caméra</b></div>
+        <div>💨 <b>Aspiration</b> : collez une voiture pour remplir le nitro</div>
+        <div>⚡ <b>Frôlez</b> le trafic sans le toucher : nitro bonus, combos</div>
+        <div>🚀 <b>Départ parfait</b> : accélérez pendant le « 1 » du compte à rebours</div>
+      </div>
+      <p class="hint">Clavier : ← → direction · ↑ gaz · ↓ frein · Espace nitro<br>Échap menu · M son · N musique · G effets lumineux · C recalibrer les mains</p>
+    </div>
+  </div>
+
+  <!-- Course : classement, chrono, distance restante -->
+  <div id="race-hud" class="race-hud hidden">
+    <div><label>POSITION</label><span id="race-pos">6<small>/6</small></span></div>
+    <div><label>TEMPS</label><span id="race-time">0:00.0</span></div>
+    <div><label>RESTE</label><span id="race-left">3.00 km</span></div>
+  </div>
+  <div id="race-track" class="race-track hidden"><div class="race-track-line"></div></div>
+  <div id="draft" class="draft-tag">💨 ASPIRATION</div>
+  <div id="countdown" class="countdown"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- Résultats de course -->
+  <div id="results" class="overlay hidden">
+    <div class="menu-card">
+      <h2 id="res-title"></h2>
+      <p id="res-detail" class="res-detail"></p>
+      <ol id="res-standings" class="standings"></ol>
+      <div class="menu-buttons">
+        <button id="res-retry" class="menu-btn primary">🔁 REJOUER</button>
+        <button id="res-menu" class="menu-btn">🏠 MENU</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Notification de changement de biome -->
   <div id="biome-name" class="biome-notif"></div>

@@ -140,8 +140,8 @@ export class Game {
     }
 
     bindUI() {
-        $('btn-race').addEventListener('click', () => { this.audio.unlock(); this.startRace(); });
-        $('btn-free').addEventListener('click', () => { this.audio.unlock(); this.startFree(); });
+        $('btn-race').addEventListener('click', () => { this.audio.unlock(); this.audio.engineStart(); this.startRace(); });
+        $('btn-free').addEventListener('click', () => { this.audio.unlock(); this.audio.engineStart(); this.startFree(); });
         $('res-retry').addEventListener('click', () => { this.audio.unlock(); this.startRace(); });
         $('res-menu').addEventListener('click', () => this.showMenu());
         addEventListener('keydown', (e) => {
@@ -195,6 +195,7 @@ export class Game {
             // Coups de gaz possibles pendant le compte à rebours
             speed: p.speed, throttle: this.mode === 'menu' ? 0 : Input.throttle, brake: input.brake, nitro: p.turboActive,
             latVel: p.latVel, offroad: p.offroad, scrape: p.scrape, crash: p.crash > 0, draft: p.draft, intensity,
+            scene: this.biome.name, race: this.mode === 'race',
         });
 
         if (this.bloom) this.composer.render();

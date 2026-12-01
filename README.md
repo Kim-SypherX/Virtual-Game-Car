@@ -17,7 +17,7 @@ Jeu de course 3D dans le navigateur construit avec **Three.js** et **MediaPipe H
   - **Volant virtuel** : si une main disparaît, l'autre continue de tourner autour du centre mémorisé ; l'image entière de la caméra est utilisée
   - Fermeture des mains mesurée en 3D (angles des doigts) et filtrage One-Euro : fiable quelle que soit l'orientation des mains
 - **Nitro à mériter** : gemmes, **aspiration** derrière une voiture, **frôler** le trafic (combos), dépassements
-- **Son** (Web Audio, sans fichier) : moteur à boucles de combustion (3 régimes fondus), turbo, soupape, pétarades, crissements, klaxons, chocs, pièces en combo, foule à l'arrivée et **musique dynamique** qui suit la vitesse — `M` coupe le son, `N` la musique
+- **Son** : une **musique et une ambiance par décor** (plus un morceau de course), enregistrements libres pour le moteur, les pneus, les chocs, les pièces et les applaudissements ([crédits](public/audio/CREDITS.md)), complétés par des sons synthétisés (turbo, pétarades, klaxons) — `M` coupe le son, `N` la musique
 - **Pilotage au clavier** : `←` / `→` (ou `Q`/`D`, `A`/`D`) pour tourner, `↑` / `Z` / `W` pour accélérer, `↓` / `S` pour freiner, `Espace` / `Maj` pour le nitro
 - **Vitesse progressive** : démarrage doux jusqu'à `75 km/h`, puis montée progressive jusqu'à `200 km/h` (et `280 km/h` sous Turbo) au fil de la distance et des biomes
 - **10 biomes procéduraux** : Campagne, Centre-ville, Désert, Savane africaine, Forêt nordique, Route enneigée, Nuit urbaine, Volcan, Canyon et Côte tropicale

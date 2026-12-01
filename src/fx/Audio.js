@@ -1,5 +1,7 @@
 // =============================================================
-// SON — 100 % Web Audio, aucun fichier à télécharger.
+// SON — Web Audio. Les enregistrements (Samples.js) sont prioritaires ;
+// les sons synthétisés ci-dessous les complètent et les remplacent tant
+// qu'un fichier n'est pas chargé.
 //
 // Moteur « à échantillons » : au démarrage on fabrique 3 boucles de
 // combustion (ralenti, mi-régime, haut régime) comme des enregistrements
@@ -21,6 +23,7 @@
 // M = couper tout le son · N = couper la musique seule
 // =============================================================
 import { clamp } from '../core/math.js';
+import { Samples } from './Samples.js';
 
 const GEARS = [0, 45, 85, 125, 165, 210, 320]; // km/h de changement de rapport
 const ENGINE_LOOPS = [40, 90, 180]; // fréquence d'allumage (Hz) de chaque boucle
@@ -159,6 +162,7 @@ export class GameAudio {
         this.whistle.start();
 
         this.buildMusic();
+        this.samples = new Samples(ctx, this.music, this.sfx);
     }
 
     /** Réponse impulsionnelle stéréo décroissante (réverbération) */
@@ -281,8 +285,9 @@ export class GameAudio {
     // Mise à jour continue (une fois par frame)
     // =========================================================
 
-    update({ speed, throttle, brake, nitro, latVel, offroad, scrape, crash, draft = 0, intensity = 0 }) {
+    update({ speed, throttle, brake, nitro, latVel, offroad, scrape, crash, draft = 0, intensity = 0, scene, race = false }) {
         if (!this.ready) return;
+        this.samples.scene(scene, race);
 
         // Boîte de vitesses simulée → régime moteur
         let gear = 0;
@@ -296,8 +301,10 @@ export class GameAudio {
         this.gear = gear;
         this.rpm += (rpm - this.rpm) * 0.35;
         const load = Math.max(throttle, nitro ? 1 : 0);
-        this.setEngine(this.rpm, load);
-        this.set(this.engineGain.gain, (0.16 + load * 0.12) * (crash ? 0.5 : 1), 0.06);
+        const damping = crash ? 0.5 : 1;
+        const recorded = this.samples.setEngine(this.rpm, (0.12 + load * 0.12) * damping);
+        if (!recorded) this.setEngine(this.rpm, load);
+        this.set(this.engineGain.gain, recorded ? 0 : (0.16 + load * 0.12) * damping, 0.06);
 
         // Turbo : sifflement qui monte avec le régime sous charge
         const spool = load * clamp((this.rpm - 2500) / 4000, 0, 1);
@@ -319,7 +326,7 @@ export class GameAudio {
         const slip = clamp((Math.abs(latVel) - 8) / 8, 0, 1) * clamp(speed / 60, 0, 1);
         const lock = brake > 0.5 && speed > 40 ? 0.7 : 0;
         const sq = offroad ? 0 : Math.max(slip, lock);
-        this.set(this.squeal.gain, sq * 0.09, 0.04);
+        this.set(this.squeal.gain, this.samples.setSkid(sq * 0.35) ? 0 : sq * 0.09, 0.04);
         for (const o of this.squealOsc) this.set(o.detune, -200 + speed * 2, 0.1);
 
         // Nitro : grondement continu
@@ -430,6 +437,7 @@ export class GameAudio {
         const now = this.ctx.currentTime;
         this.coinCombo = now - this.lastCoin < 1.3 ? Math.min(this.coinCombo + 1, 14) : 0;
         this.lastCoin = now;
+        if (this.samples.play('coin', 0.5, Math.pow(2, this.coinCombo / 12))) return;
         const f = 1046 * Math.pow(2, this.coinCombo / 12);
         this.tone('triangle', f, 0, 0.09, 0.14);
         this.tone('triangle', f * 1.5, 0.06, 0.3, 0.12, null, this.reverb);
@@ -439,6 +447,7 @@ export class GameAudio {
 
     gem() {
         if (!this.ready) return;
+        this.samples.play('gem', 0.7);
         [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => {
             this.tone('triangle', f, i * 0.045, 0.35, 0.11);
             this.tone('sine', f * 2, i * 0.045, 0.4, 0.04, null, this.reverb);
@@ -448,6 +457,8 @@ export class GameAudio {
 
     crash() {
         if (!this.ready) return;
+        this.samples.play('crash', 1);
+        this.samples.play('glass', 0.35);
         this.burst('lowpass', 3000, 120, 0.7, 1.0, 0.7, 0, 0, this.noise, 0.02); // impact
         this.tone('sine', 95, 0, 0.45, 0.7, 30); // choc sourd
         // Tôle froissée : plusieurs résonances métalliques
@@ -530,7 +541,12 @@ export class GameAudio {
             this.tone('sawtooth', f, i * 0.13, 0.4, 0.07);
             this.tone('triangle', f, i * 0.13, 0.5, 0.1, null, this.reverb);
         });
-        this.crowd(win ? 4 : 2.5, win ? 0.45 : 0.25);
+        if (!this.samples.play('applause', win ? 1 : 0.5)) this.crowd(win ? 4 : 2.5, win ? 0.45 : 0.25);
+    }
+
+    /** Démarreur au lancement d'une partie */
+    engineStart() {
+        if (this.ctx) this.samples.play('start', 0.7);
     }
 
     biome() {
@@ -560,7 +576,8 @@ export class GameAudio {
     }
 
     schedule() {
-        if (!this.ready || !this.musicOn) {
+        // La musique générative ne sert que de secours si les fichiers manquent
+        if (!this.ready || !this.musicOn || !this.samples?.musicFailed) {
             if (this.ctx) this.nextNote = this.ctx.currentTime + 0.05;
             return;
         }
